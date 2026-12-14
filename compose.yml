@@ -1,0 +1,40 @@
+# Levantar:        docker compose up -d --build
+# Indexar corpus:  docker compose run --rm api python -m src.rag_indexer
+# Detener:         docker compose down
+name: rag-evidencia-educacion
+
+services:
+  api:
+    build: .
+    image: rag-evidencia-educacion/api:1.0
+    environment:
+      # La llave entra desde tu archivo .env (nunca queda dentro de la imagen)
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      MODELO_CHAT: ${MODELO_CHAT:-gemini-3.1-flash-lite}
+      MODELO_EMBEDDINGS: ${MODELO_EMBEDDINGS:-models/gemini-embedding-001}
+      CHUNK_SIZE: ${CHUNK_SIZE:-600}
+      CHUNK_OVERLAP: ${CHUNK_OVERLAP:-80}
+      K_POR_DEFECTO: ${K_POR_DEFECTO:-4}
+      # Indexación por lotes (límite gratuito de Gemini: 100 embeddings por minuto)
+      TAMANO_LOTE: ${TAMANO_LOTE:-90}
+      PAUSA_ENTRE_LOTES: ${PAUSA_ENTRE_LOTES:-61}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./docs/corpus:/app/docs/corpus:ro   # tus documentos .md (solo lectura)
+      - chroma_db:/app/chroma_db            # vector store en un volumen de Docker
+      - ./logs:/app/logs                    # registro de observabilidad (logs/registro_rag.jsonl)
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    image: rag-evidencia-educacion/web:1.0
+    ports:
+      - "8080:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  chroma_db:

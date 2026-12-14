@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evidencia · Deserción escolar</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Evidencia</h1>
+      <p class="subtitulo">Pregunta por intervenciones contra la deserción escolar. Cada respuesta cita los documentos de donde sale.</p>
+    </header>
+
+    <form id="formulario">
+      <label for="pregunta" class="oculto">Tu pregunta</label>
+      <textarea id="pregunta" name="pregunta" rows="3" minlength="3" maxlength="150" required
+        placeholder="Ej.: ¿Qué programas redujeron la deserción escolar en Medellín?"></textarea>
+      <div class="acciones">
+        <span id="contador">0 / 150</span>
+        <button type="submit" id="boton">Preguntar</button>
+      </div>
+    </form>
+
+    <section id="resultado" hidden aria-live="polite">
+      <h2>Respuesta</h2>
+      <p id="respuesta"></p>
+
+      <div id="bloque-fuentes">
+        <h3>Fuentes</h3>
+        <ul id="fuentes"></ul>
+      </div>
+
+      <details id="bloque-citas">
+        <summary>Ver fragmentos citados</summary>
+        <ol id="citas"></ol>
+      </details>
+
+      <p id="metricas" class="metricas"></p>
+    </section>
+
+    <p id="error" class="error" hidden role="alert"></p>
+
+    <footer>
+      <span id="estado">Comprobando el servicio…</span>
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
